@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/master.swiftdeps"
+  },
+  "/Users/ydecleene/code/SPZConversion/SPZKit/Tests/SPZKitTests/SPZKitTests.swift": {
+    "dependencies": "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.d",
+    "object": "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.swift.o",
+    "swiftmodule": "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests~partial.swiftmodule",
+    "swift-dependencies": "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.swiftdeps",
+    "diagnostics": "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.dia"
+  }
+}

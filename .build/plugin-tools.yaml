@@ -1,0 +1,129 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "PackageStructure": ["<PackageStructure>"]
+  "SPZKit-arm64-apple-macosx26.0-debug.module": ["<SPZKit-arm64-apple-macosx26.0-debug.module>"]
+  "SPZKitPackageTests-arm64-apple-macosx26.0-debug.module": ["<SPZKitPackageTests-arm64-apple-macosx26.0-debug.module>"]
+  "SPZKitPackageTests-arm64-apple-macosx26.0-debug.test": ["<SPZKitPackageTests-arm64-apple-macosx26.0-debug.test>"]
+  "SPZKitTests-arm64-apple-macosx26.0-debug.module": ["<SPZKitTests-arm64-apple-macosx26.0-debug.module>"]
+  "ZLibBridge-arm64-apple-macosx26.0-debug.module": ["<ZLibBridge-arm64-apple-macosx26.0-debug.module>"]
+  "main": ["<SPZKit-arm64-apple-macosx26.0-debug.module>","<ZLibBridge-arm64-apple-macosx26.0-debug.module>"]
+  "test": ["<SPZKit-arm64-apple-macosx26.0-debug.module>","<SPZKitPackageTests-arm64-apple-macosx26.0-debug.test>","<SPZKitTests-arm64-apple-macosx26.0-debug.module>","<ZLibBridge-arm64-apple-macosx26.0-debug.module>"]
+default: "main"
+nodes:
+  "/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+  "/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+  "/Users/ydecleene/code/SPZConversion/SPZKit/Tests/SPZKitTests/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+commands:
+  "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/Math.swift","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/SPZKit.swift","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/SPZLoader.swift","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/Types.swift"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/sources"]
+    description: "Write auxiliary file /Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/sources"
+
+  "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.derived/runner.swift"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/sources"]
+    description: "Write auxiliary file /Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/sources"
+
+  "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.derived/runner.swift":
+    tool: test-entry-point-tool
+    inputs: []
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.derived/runner.swift"]
+
+  "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Math.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZKit.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZLoader.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Types.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/runner.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.o"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.product/Objects.LinkFileList"
+
+  "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/ydecleene/code/SPZConversion/SPZKit/Tests/SPZKitTests/SPZKitTests.swift"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/sources"]
+    description: "Write auxiliary file /Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/sources"
+
+  "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.o":
+    tool: clang
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge/zlib_bridge.c"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.o"]
+    description: "Compiling ZLibBridge zlib_bridge.c"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang","-fobjc-arc","-target","arm64-apple-macosx10.15","-O0","-DSWIFT_PACKAGE=1","-DDEBUG=1","-fblocks","-index-store-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/index/store","-fmodules","-fmodule-name=ZLibBridge","-fmodules-cache-path=/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ModuleCache","-I","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge","-isysroot","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-fPIC","-g","-MD","-MT","dependencies","-MF","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.d","-c","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge/zlib_bridge.c","-o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.o"]
+    deps: "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.d"
+
+  "/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+
+  "<SPZKit-arm64-apple-macosx26.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Math.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZKit.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZLoader.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Types.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKit.swiftmodule"]
+    outputs: ["<SPZKit-arm64-apple-macosx26.0-debug.module>"]
+
+  "<SPZKitPackageTests-arm64-apple-macosx26.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/runner.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitPackageTests.swiftmodule"]
+    outputs: ["<SPZKitPackageTests-arm64-apple-macosx26.0-debug.module>"]
+
+  "<SPZKitPackageTests-arm64-apple-macosx26.0-debug.test>":
+    tool: phony
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.xctest/Contents/MacOS/SPZKitPackageTests"]
+    outputs: ["<SPZKitPackageTests-arm64-apple-macosx26.0-debug.test>"]
+
+  "<SPZKitTests-arm64-apple-macosx26.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitTests.swiftmodule"]
+    outputs: ["<SPZKitTests-arm64-apple-macosx26.0-debug.module>"]
+
+  "<ZLibBridge-arm64-apple-macosx26.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.o"]
+    outputs: ["<ZLibBridge-arm64-apple-macosx26.0-debug.module>"]
+
+  "C.SPZKit-arm64-apple-macosx26.0-debug.module":
+    tool: shell
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/Math.swift","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/SPZKit.swift","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/SPZLoader.swift","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/Types.swift","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/sources"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Math.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZKit.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZLoader.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Types.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKit.swiftmodule"]
+    description: "Compiling Swift Module 'SPZKit' (4 sources)"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-module-name","SPZKit","-emit-dependencies","-emit-module","-emit-module-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKit.swiftmodule","-output-file-map","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/sources","-I","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules","-target","arm64-apple-macosx10.15","-incremental","-enable-batch-mode","-serialize-diagnostics","-index-store-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/index/store","-Onone","-enable-testing","-j8","-DSWIFT_PACKAGE","-DDEBUG","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-Xcc","-fmodule-map-file=/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge/module.modulemap","-Xcc","-I","-Xcc","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge","-module-cache-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-emit-objc-header","-emit-objc-header-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/include/SPZKit-Swift.h","-swift-version","6","-plugin-path","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g","-Xcc","-isysroot","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-Xcc","-fPIC","-Xcc","-g","-package-name","spzkit"]
+
+  "C.SPZKitPackageTests-arm64-apple-macosx26.0-debug.module":
+    tool: shell
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.derived/runner.swift","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitTests.swiftmodule","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/sources"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/runner.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitPackageTests.swiftmodule"]
+    description: "Compiling Swift Module 'SPZKitPackageTests' (1 sources)"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-module-name","SPZKitPackageTests","-emit-dependencies","-emit-module","-emit-module-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitPackageTests.swiftmodule","-output-file-map","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/sources","-I","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules","-target","arm64-apple-macosx10.15","-incremental","-enable-batch-mode","-serialize-diagnostics","-index-store-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/index/store","-Onone","-enable-testing","-Xfrontend","-enable-cross-import-overlays","-j8","-DSWIFT_PACKAGE","-DDEBUG","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-Xcc","-fmodule-map-file=/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge/module.modulemap","-Xcc","-I","-Xcc","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge","-module-cache-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-emit-objc-header","-emit-objc-header-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/include/SPZKitPackageTests-Swift.h","-plugin-path","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g","-Xcc","-isysroot","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-Xcc","-fPIC","-Xcc","-g","-package-name","spzkit"]
+
+  "C.SPZKitPackageTests-arm64-apple-macosx26.0-debug.test":
+    tool: shell
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Math.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZKit.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/SPZLoader.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKit.build/Types.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.build/runner.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ZLibBridge.build/zlib_bridge.c.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.product/Objects.LinkFileList"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.xctest/Contents/MacOS/SPZKitPackageTests"]
+    description: "Linking ./.build/arm64-apple-macosx/debug/SPZKitPackageTests.xctest/Contents/MacOS/SPZKitPackageTests"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-L","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug","-o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.xctest/Contents/MacOS/SPZKitPackageTests","-module-name","SPZKitPackageTests","-Xlinker","-no_warn_duplicate_libraries","-Xlinker","-bundle","-Xlinker","-rpath","-Xlinker","@loader_path/../../../","@/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitPackageTests.product/Objects.LinkFileList","-Xlinker","-rpath","-Xlinker","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-6.2/macosx","-target","arm64-apple-macosx14.0","-lz","-Xlinker","-add_ast_path","-Xlinker","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKit.swiftmodule","-Xlinker","-add_ast_path","-Xlinker","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitPackageTests.swiftmodule","-Xlinker","-add_ast_path","-Xlinker","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitTests.swiftmodule","-plugin-path","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g"]
+
+  "C.SPZKitTests-arm64-apple-macosx26.0-debug.module":
+    tool: shell
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/Tests/SPZKitTests/SPZKitTests.swift","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKit.swiftmodule","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/sources"]
+    outputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/SPZKitTests.swift.o","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitTests.swiftmodule"]
+    description: "Compiling Swift Module 'SPZKitTests' (1 sources)"
+    args: ["/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc","-module-name","SPZKitTests","-emit-dependencies","-emit-module","-emit-module-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules/SPZKitTests.swiftmodule","-output-file-map","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/SPZKitTests.build/sources","-I","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/Modules","-target","arm64-apple-macosx14.0","-incremental","-enable-batch-mode","-serialize-diagnostics","-index-store-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/index/store","-Onone","-enable-testing","-Xfrontend","-enable-cross-import-overlays","-j8","-DSWIFT_PACKAGE","-DDEBUG","-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE","-Xcc","-fmodule-map-file=/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge/module.modulemap","-Xcc","-I","-Xcc","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge","-module-cache-path","/Users/ydecleene/code/SPZConversion/SPZKit/.build/arm64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-swift-version","6","-plugin-path","/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing","-sdk","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-F","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-I","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-L","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib","-g","-Xcc","-isysroot","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks","-Xcc","-F","-Xcc","/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks","-Xcc","-fPIC","-Xcc","-g","-package-name","spzkit"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/ydecleene/code/SPZConversion/SPZKit/Sources/SPZKit/","/Users/ydecleene/code/SPZConversion/SPZKit/Sources/ZLibBridge/","/Users/ydecleene/code/SPZConversion/SPZKit/Tests/SPZKitTests/","/Users/ydecleene/code/SPZConversion/SPZKit/Package.swift","/Users/ydecleene/code/SPZConversion/SPZKit/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+

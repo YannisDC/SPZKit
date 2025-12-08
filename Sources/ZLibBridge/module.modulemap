@@ -1,0 +1,10 @@
+module ZLibBridge {
+    header "zlib_bridge.h"
+    link "z"
+    export *
+}
+
+module ZLibBridge.Swift {
+    header "zlib_bridge.h"
+}
+
