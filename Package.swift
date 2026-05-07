@@ -16,6 +16,9 @@ let package = Package(
             targets: ["SPZKit"]
         ),
     ],
+    dependencies: [
+        .package(url: "https://github.com/facebook/zstd.git", from: "1.5.7")
+    ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
@@ -29,7 +32,10 @@ let package = Package(
         ),
         .target(
             name: "SPZKit",
-            dependencies: ["ZLibBridge"]
+            dependencies: [
+                "ZLibBridge",
+                .product(name: "libzstd", package: "zstd")
+            ]
         ),
         .testTarget(
             name: "SPZKitTests",

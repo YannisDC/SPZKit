@@ -198,7 +198,10 @@ func degreeForDim(_ dim: Int32) -> Int32 {
     if dim < 15 {
         return 2
     }
-    return 3
+    if dim < 24 {
+        return 3
+    }
+    return 4
 }
 
 func dimForDegree(_ degree: Int32) -> Int32 {
@@ -211,6 +214,8 @@ func dimForDegree(_ degree: Int32) -> Int32 {
         return 8
     case 3:
         return 15
+    case 4:
+        return 24
     default:
         print("[SPZ: ERROR] Unsupported SH degree: \(degree)")
         return 0

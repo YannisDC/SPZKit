@@ -1,5 +1,4 @@
 import Foundation
-import Compression
 import ZLibBridge
 
 // Import C bridge functions
@@ -7,6 +6,18 @@ import ZLibBridge
 func compress_gzip(_ data: UnsafePointer<UInt8>, _ data_size: Int,
                   _ compressed: UnsafeMutablePointer<UnsafeMutablePointer<UInt8>?>,
                   _ compressed_size: UnsafeMutablePointer<Int>) -> Int32
+
+@_silgen_name("ZSTD_compressBound")
+func zstd_compress_bound(_ srcSize: Int) -> Int
+
+@_silgen_name("ZSTD_compress")
+func zstd_compress(_ dst: UnsafeMutableRawPointer?, _ dstCapacity: Int, _ src: UnsafeRawPointer?, _ srcSize: Int, _ compressionLevel: Int32) -> Int
+
+@_silgen_name("ZSTD_decompress")
+func zstd_decompress(_ dst: UnsafeMutableRawPointer?, _ dstCapacity: Int, _ src: UnsafeRawPointer?, _ compressedSize: Int) -> Int
+
+@_silgen_name("ZSTD_isError")
+func zstd_is_error(_ code: Int) -> UInt32
 
 // MARK: - Compression/Decompression
 
@@ -90,6 +101,9 @@ extension Data {
 // MARK: - Packing/Unpacking
 
 let FlagAntialiased: UInt8 = 0x1
+let FlagHasExtensions: UInt8 = 0x2
+let latestSpzHeaderVersion: UInt32 = 4
+let minZstdSpzHeaderVersion: UInt32 = 4
 
 func packQuaternionSmallestThree(_ rotation: [Float], _ c: CoordinateConverter) -> [UInt8] {
     // Normalize the quaternion
@@ -198,11 +212,17 @@ func packGaussians(_ g: GaussianCloud, _ o: PackOptions) -> PackedGaussians? {
         return nil
     }
     
+    guard o.sh1Bits >= 1 && o.sh1Bits <= 8 && o.shRestBits >= 1 && o.shRestBits <= 8 else {
+        print("[SPZ ERROR] SH quantization bits must be in 1...8")
+        return nil
+    }
+
     let numPoints = g.numPoints
     let shDim = dimForDegree(g.shDegree)
     let c = CoordinateConverter.coordinateConverter(from: o.from, to: .rub)
     
     var packed = PackedGaussians()
+    packed.version = o.version
     packed.numPoints = g.numPoints
     packed.shDegree = g.shDegree
     packed.fractionalBits = 12
@@ -246,8 +266,8 @@ func packGaussians(_ g: GaussianCloud, _ o: PackOptions) -> PackedGaussians? {
     }
     
     if g.shDegree > 0 {
-        let sh1Bits: Int32 = 5
-        let shRestBits: Int32 = 4
+        let sh1Bits = Int32(o.sh1Bits)
+        let shRestBits = Int32(o.shRestBits)
         let shPerPoint = dimForDegree(g.shDegree) * 3
         for i in stride(from: 0, to: Int(numPoints) * Int(shPerPoint), by: Int(shPerPoint)) {
             var j = 0
@@ -277,7 +297,7 @@ func checkSizes(_ g: GaussianCloud) -> Bool {
         print("[SPZ ERROR] checkSizes: numPoints < 0: \(g.numPoints)")
         return false
     }
-    guard g.shDegree >= 0 && g.shDegree <= 3 else {
+    guard g.shDegree >= 0 && g.shDegree <= 4 else {
         print("[SPZ ERROR] checkSizes: invalid shDegree: \(g.shDegree)")
         return false
     }
@@ -392,9 +412,10 @@ func unpackGaussians(_ packed: PackedGaussians, _ o: UnpackOptions) -> GaussianC
     return result
 }
 
-func serializePackedGaussians(_ packed: PackedGaussians) -> Data {
+func serializePackedGaussiansLegacy(_ packed: PackedGaussians) -> Data {
     var data = Data()
     var header = PackedGaussiansHeader()
+    header.version = packed.version
     header.numPoints = UInt32(packed.numPoints)
     header.shDegree = UInt8(packed.shDegree)
     header.fractionalBits = UInt8(packed.fractionalBits)
@@ -415,6 +436,89 @@ func serializePackedGaussians(_ packed: PackedGaussians) -> Data {
     data.writeBytes(packed.rotations)
     data.writeBytes(packed.sh)
     
+    return data
+}
+
+func compressZstd(_ data: Data, level: Int32 = 12) -> Data? {
+    guard !data.isEmpty else { return Data() }
+    let capacity = zstd_compress_bound(data.count)
+    guard capacity > 0 else { return nil }
+    var output = Data(count: capacity)
+
+    let compressedSize = output.withUnsafeMutableBytes { dstBytes in
+        data.withUnsafeBytes { srcBytes in
+            zstd_compress(dstBytes.baseAddress, capacity, srcBytes.baseAddress, data.count, level)
+        }
+    }
+
+    guard zstd_is_error(compressedSize) == 0 else { return nil }
+    output.removeSubrange(compressedSize..<output.count)
+    return output
+}
+
+func decompressZstd(_ compressed: Data, expectedSize: Int) -> Data? {
+    guard expectedSize >= 0 else { return nil }
+    guard !compressed.isEmpty else { return expectedSize == 0 ? Data() : nil }
+
+    var output = Data(count: expectedSize)
+    let decompressedSize = output.withUnsafeMutableBytes { dstBytes in
+        compressed.withUnsafeBytes { srcBytes in
+            zstd_decompress(dstBytes.baseAddress, expectedSize, srcBytes.baseAddress, compressed.count)
+        }
+    }
+    guard zstd_is_error(decompressedSize) == 0, decompressedSize == expectedSize else { return nil }
+    return output
+}
+
+func serializePackedGaussiansNgsp(_ packed: PackedGaussians) -> Data? {
+    let streams: [Data] = [
+        Data(packed.positions),
+        Data(packed.alphas),
+        Data(packed.colors),
+        Data(packed.scales),
+        Data(packed.rotations),
+        Data(packed.sh)
+    ].filter { !$0.isEmpty }
+
+    var compressedStreams: [Data] = []
+    compressedStreams.reserveCapacity(streams.count)
+    for stream in streams {
+        guard let compressed = compressZstd(stream) else {
+            return nil
+        }
+        compressedStreams.append(compressed)
+    }
+
+    let tocByteOffset = UInt32(MemoryLayout<NgspFileHeader>.size)
+    var header = NgspFileHeader()
+    header.version = packed.version
+    header.numPoints = UInt32(packed.numPoints)
+    header.shDegree = UInt8(packed.shDegree)
+    header.fractionalBits = UInt8(packed.fractionalBits)
+    header.flags = packed.antialiased ? FlagAntialiased : 0
+    header.numStreams = UInt8(compressedStreams.count)
+    header.tocByteOffset = tocByteOffset
+
+    var data = Data()
+    data.write(header.magic)
+    data.write(header.version)
+    data.write(header.numPoints)
+    data.write(header.shDegree)
+    data.write(header.fractionalBits)
+    data.write(header.flags)
+    data.write(header.numStreams)
+    data.write(header.tocByteOffset)
+    for _ in 0..<12 {
+        data.write(UInt8(0))
+    }
+
+    for i in 0..<compressedStreams.count {
+        data.write(UInt64(compressedStreams[i].count))
+        data.write(UInt64(streams[i].count))
+    }
+    for stream in compressedStreams {
+        data.append(stream)
+    }
     return data
 }
 
@@ -476,18 +580,100 @@ func deserializePackedGaussians(_ data: inout Data) -> PackedGaussians? {
     return packed
 }
 
+func deserializePackedGaussiansNgsp(_ data: Data) -> PackedGaussians? {
+    var input = data
+    guard let magic = input.read(UInt32.self), magic == 0x5053474e else { return nil }
+    guard let version = input.read(UInt32.self), version >= minZstdSpzHeaderVersion && version <= latestSpzHeaderVersion else { return nil }
+    guard let numPoints = input.read(UInt32.self), numPoints > 0 else { return nil }
+    guard let shDegree = input.read(UInt8.self), shDegree <= 4 else { return nil }
+    guard let fractionalBits = input.read(UInt8.self) else { return nil }
+    guard let flags = input.read(UInt8.self) else { return nil }
+    guard let numStreams = input.read(UInt8.self), numStreams > 0 else { return nil }
+    guard let tocByteOffset = input.read(UInt32.self) else { return nil }
+    guard input.readBytes(12) != nil else { return nil }
+
+    let total = data.count
+    let tocOffset = Int(tocByteOffset)
+    let tocSize = Int(numStreams) * 16
+    guard tocOffset >= 32, tocOffset + tocSize <= total else { return nil }
+
+    var toc = data.subdata(in: tocOffset..<(tocOffset + tocSize))
+    var entries: [(Int, Int)] = []
+    entries.reserveCapacity(Int(numStreams))
+    for _ in 0..<Int(numStreams) {
+        guard let compressedSize = toc.read(UInt64.self), let uncompressedSize = toc.read(UInt64.self) else { return nil }
+        entries.append((Int(compressedSize), Int(uncompressedSize)))
+    }
+
+    var compressedOffset = tocOffset + tocSize
+    var decompressedStreams: [[UInt8]] = []
+    decompressedStreams.reserveCapacity(entries.count)
+    for (compressedSize, uncompressedSize) in entries {
+        guard compressedSize > 0, compressedOffset + compressedSize <= total else { return nil }
+        let chunk = data.subdata(in: compressedOffset..<(compressedOffset + compressedSize))
+        guard let decompressed = decompressZstd(chunk, expectedSize: uncompressedSize), decompressed.count == uncompressedSize else { return nil }
+        decompressedStreams.append(Array(decompressed))
+        compressedOffset += compressedSize
+    }
+    guard compressedOffset == total else { return nil }
+
+    var packed = PackedGaussians()
+    packed.version = version
+    packed.numPoints = Int32(numPoints)
+    packed.shDegree = Int32(shDegree)
+    packed.fractionalBits = Int32(fractionalBits)
+    packed.antialiased = (flags & FlagAntialiased) != 0
+    packed.usesQuaternionSmallestThree = version >= 3
+
+    let shDim = dimForDegree(Int32(shDegree))
+    let expectedSizes = [
+        Int(numPoints * 9),
+        Int(numPoints),
+        Int(numPoints * 3),
+        Int(numPoints * 3),
+        Int(numPoints * UInt32(packed.usesQuaternionSmallestThree ? 4 : 3)),
+        Int(numPoints) * Int(shDim) * 3
+    ].filter { $0 > 0 }
+
+    guard expectedSizes.count == decompressedStreams.count else { return nil }
+    for i in 0..<expectedSizes.count where decompressedStreams[i].count != expectedSizes[i] {
+        return nil
+    }
+
+    var idx = 0
+    packed.positions = decompressedStreams[idx]; idx += 1
+    packed.alphas = decompressedStreams[idx]; idx += 1
+    packed.colors = decompressedStreams[idx]; idx += 1
+    packed.scales = decompressedStreams[idx]; idx += 1
+    packed.rotations = decompressedStreams[idx]; idx += 1
+    packed.sh = (idx < decompressedStreams.count) ? decompressedStreams[idx] : []
+    return packed
+}
+
 // MARK: - Public API
 
 /// Loads a Gaussian splat from bytes in `.spz` format
 public func loadSpz(_ data: Data, options: UnpackOptions = UnpackOptions()) -> GaussianCloud {
-    guard let decompressed = decompressGzipped(data) else {
-        return GaussianCloud()
+    if data.count >= 4 {
+        let magic = data.withUnsafeBytes { $0.load(as: UInt32.self) }
+        if magic == 0x5053474e {
+            if let packed = deserializePackedGaussiansNgsp(data) {
+                return unpackGaussians(packed, options)
+            }
+            return GaussianCloud()
+        }
+        if data.count >= 2, data[0] == 0x1f, data[1] == 0x8b {
+            guard let decompressed = decompressGzipped(data) else {
+                return GaussianCloud()
+            }
+            var mutableData = decompressed
+            guard let packed = deserializePackedGaussians(&mutableData) else {
+                return GaussianCloud()
+            }
+            return unpackGaussians(packed, options)
+        }
     }
-    var mutableData = decompressed
-    guard let packed = deserializePackedGaussians(&mutableData) else {
-        return GaussianCloud()
-    }
-    return unpackGaussians(packed, options)
+    return GaussianCloud()
 }
 
 /// Loads a Gaussian splat from a file in `.spz` format
@@ -512,8 +698,11 @@ public func saveSpz(_ gaussians: GaussianCloud, options: PackOptions = PackOptio
     guard let packed = packGaussians(gaussians, options) else {
         return nil
     }
-    let serialized = serializePackedGaussians(packed)
-    return compressGzipped(serialized)
+    if options.version < minZstdSpzHeaderVersion {
+        let serialized = serializePackedGaussiansLegacy(packed)
+        return compressGzipped(serialized)
+    }
+    return serializePackedGaussiansNgsp(packed)
 }
 
 /// Saves a Gaussian splat in `.spz` format to a file

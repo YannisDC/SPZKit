@@ -57,7 +57,7 @@ func testLoadSpzFromPath() throws {
     let gaussians = loadSpz(from: path)
     
     #expect(gaussians.numPoints > 0, "Should load gaussians (loaded \(gaussians.numPoints) points)")
-    #expect(gaussians.shDegree >= 0 && gaussians.shDegree <= 3, "SH degree should be valid")
+    #expect(gaussians.shDegree >= 0 && gaussians.shDegree <= 4, "SH degree should be valid")
     #expect(gaussians.positions.count == gaussians.numPoints * 3, "Positions count should match")
     #expect(gaussians.scales.count == gaussians.numPoints * 3, "Scales count should match")
     #expect(gaussians.rotations.count == gaussians.numPoints * 4, "Rotations count should match")

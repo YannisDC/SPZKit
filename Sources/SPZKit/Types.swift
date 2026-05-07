@@ -20,7 +20,7 @@ public enum CoordinateSystem: Int32 {
 struct CoordinateConverter {
     var flipP: SIMD3<Float> = SIMD3<Float>(1.0, 1.0, 1.0)  // x, y, z flips
     var flipQ: SIMD3<Float> = SIMD3<Float>(1.0, 1.0, 1.0)  // x, y, z flips, w is never flipped
-    var flipSh: [Float] = Array(repeating: 1.0, count: 15)  // Flips for 15 spherical harmonics coefficients
+    var flipSh: [Float] = Array(repeating: 1.0, count: 24)  // Flips for 24 spherical harmonics coefficients
     
     static func axesMatch(_ a: CoordinateSystem, _ b: CoordinateSystem) -> (Bool, Bool, Bool) {
         let aNum = a.rawValue - 1
@@ -59,7 +59,16 @@ struct CoordinateConverter {
                 z,          // 11
                 x,          // 12
                 z,          // 13
-                x           // 14
+                x,          // 14
+                x * y,      // 15
+                y * z,      // 16
+                x * y,      // 17
+                y * z,      // 18
+                1.0,        // 19
+                x * z,      // 20
+                1.0,        // 21
+                x * z,      // 22
+                y           // 23
             ]
         )
     }
@@ -177,10 +186,21 @@ public struct GaussianCloud {
 // MARK: - Pack Options
 
 public struct PackOptions {
+    public var version: UInt32 = 4
     public var from: CoordinateSystem = .unspecified
+    public var sh1Bits: UInt8 = 5
+    public var shRestBits: UInt8 = 4
     
-    public init(from: CoordinateSystem = .unspecified) {
+    public init(
+        version: UInt32 = 4,
+        from: CoordinateSystem = .unspecified,
+        sh1Bits: UInt8 = 5,
+        shRestBits: UInt8 = 4
+    ) {
+        self.version = version
         self.from = from
+        self.sh1Bits = sh1Bits
+        self.shRestBits = shRestBits
     }
 }
 
@@ -198,15 +218,28 @@ public struct UnpackOptions {
 
 struct PackedGaussiansHeader {
     var magic: UInt32 = 0x5053474e  // NGSP = Niantic gaussian splat
-    var version: UInt32 = 3
+    var version: UInt32 = 0
     var numPoints: UInt32 = 0
     var shDegree: UInt8 = 0
     var fractionalBits: UInt8 = 0
     var flags: UInt8 = 0
-    var reserved: UInt8 = 0
+    var reserved: UInt8 = 0  // Legacy 16-byte header field
+}
+
+struct NgspFileHeader {
+    var magic: UInt32 = 0x5053474e  // NGSP
+    var version: UInt32 = 4
+    var numPoints: UInt32 = 0
+    var shDegree: UInt8 = 0
+    var fractionalBits: UInt8 = 0
+    var flags: UInt8 = 0
+    var numStreams: UInt8 = 0
+    var tocByteOffset: UInt32 = 0
+    var reserved: (UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8) = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 
 struct PackedGaussians {
+    var version: UInt32 = 4
     var numPoints: Int32 = 0
     var shDegree: Int32 = 0
     var fractionalBits: Int32 = 0

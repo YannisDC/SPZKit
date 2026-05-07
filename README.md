@@ -9,6 +9,7 @@ SPZKit is a native Swift implementation of the [SPZ file format](https://github.
 ## Features
 
 - ✅ Load and save `.spz` files
+- ✅ Full SPZ `v3.0.0` compatibility (NGSP v4 + legacy v1-v3 read)
 - ✅ Convert between `.spz` and `.ply` formats
 - ✅ Automatic coordinate system conversion
 - ✅ Native Swift implementation
@@ -77,6 +78,19 @@ let gaussians = loadSpz(from: "file.spz", options: options)
 // Specify coordinate system when saving
 let packOptions = PackOptions(from: .rdf)
 try saveSpz(gaussians, to: "output.spz", options: packOptions)
+```
+
+### Format version and SH quantization
+
+SPZKit writes SPZ format version 4 by default (ZSTD compressed attribute streams + TOC), and can still write legacy gzip versions 1-3 if needed:
+
+```swift
+// Default: version 4
+let data = saveSpz(gaussians)
+
+// Explicit version and SH quantization settings
+let options = PackOptions(version: 4, from: .rdf, sh1Bits: 5, shRestBits: 4)
+try saveSpz(gaussians, to: "output_v4.spz", options: options)
 ```
 
 ## Requirements
